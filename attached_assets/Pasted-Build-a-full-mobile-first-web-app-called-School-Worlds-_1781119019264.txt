@@ -1,0 +1,121 @@
+Build a full mobile-first web app called “School Worlds”.
+
+CORE CONCEPT:
+A viral voting + polling platform where users enter only a name (no login required), choose between different “worlds” (schools), and interact with polls. Each world has completely separate data. The app is designed to be shared via a single Instagram link in bio.
+
+NO LOGIN SYSTEM:
+- Users do NOT create accounts
+- Users only enter a display name before using the app
+- Name is stored in localStorage
+- No passwords, no sign-in, no authentication for normal users
+
+WORLD SYSTEM (VERY IMPORTANT):
+- Home screen shows world selection cards:
+  1. Father Michael Troy (ACTIVE)
+  2. Holy Trinity (LOCKED initially / future unlock)
+- Users can enter ANY unlocked world anytime
+- Worlds are completely separate data environments:
+  - polls
+  - votes
+  - submissions
+  - results
+- Switching worlds instantly changes all displayed data
+
+CORE VOTING SYSTEM:
+- Show one poll at a time per world
+- Each poll has:
+  - question text
+  - multiple custom options (2 or more)
+- Users vote by clicking options
+- After voting, show animated percentage bars in real time
+- Button to go to next poll
+
+FULLY CUSTOM POLLS:
+- Users can create fully custom polls:
+  - custom question text
+  - unlimited number of options (2+)
+- No fixed format like “who’s more likely”
+- Fully flexible poll creation system
+
+IMPORTANT MODERATION RULE:
+- ALL user-submitted polls go into a PENDING queue
+- NOTHING is public until approved by admin
+
+ADMIN PANEL (HIDDEN + SECURE):
+- Password-protected admin page
+- Admin has full control:
+  - approve/reject submitted polls
+  - delete inappropriate content
+  - reset votes
+  - manage each world separately
+  - toggle copyright visibility ON/OFF
+  - transfer ownership system
+
+OWNERSHIP SYSTEM (VERY IMPORTANT):
+- There is one owner account
+- Owner can transfer ownership to another admin
+- Transfer requires:
+  - password confirmation
+  - explicit confirmation step
+- New owner must accept transfer
+- Every transfer must be logged with:
+  - old owner name
+  - new owner name
+  - timestamp
+  - signature (typed name confirmation)
+- Ownership transfer must be irreversible once completed
+
+COPYRIGHT SYSTEM:
+- Footer text:
+  “© Vrishab Varun. All rights reserved.”
+- Admin can toggle this ON or OFF anytime from admin panel
+- Default is ON
+- If OFF, it must not appear anywhere in UI
+
+DATABASE:
+- Use Firebase (Firestore or Realtime Database)
+- Structure:
+  worlds/
+    FMT/
+      polls
+      votes
+      pending
+    HolyTrinity/
+      polls
+      votes
+      pending
+- Ensure full persistence across devices
+
+USER FEATURES:
+- Enter display name only
+- Vote on polls
+- Submit custom polls
+- Switch worlds anytime
+- All actions are anonymous except stored display name
+
+UI / DESIGN:
+- Modern, clean, mobile-first UI
+- Home world selection cards
+- Large rounded buttons
+- Smooth animations for voting results
+- Progress bars for percentages
+- Fast, app-like feel
+- Minimal clutter, high usability
+- Instagram-friendly design for sharing
+
+TECH STACK:
+- HTML, CSS, JavaScript (or React if needed)
+- Firebase backend integration
+- Clean modular code with comments and clear structure
+
+EXTRA FEATURES:
+- Save selected world in localStorage
+- Save user display name in localStorage
+- Smooth transitions between worlds
+- Admin approval required for all public content
+- Make it feel like a real production-level app
+
+OUTPUT:
+- Fully working project
+- Firebase setup instructions included
+- Ready to deploy on GitHub Pages or Vercel

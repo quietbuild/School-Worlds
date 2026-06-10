@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "School Worlds"
+version = "1.0.0"
+id = "artifacts/school-worlds"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20912
+
+[services.development]
+run = "pnpm --filter @workspace/school-worlds run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/school-worlds", "run", "build" ]
+publicDir = "artifacts/school-worlds/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20912"
+BASE_PATH = "/"
