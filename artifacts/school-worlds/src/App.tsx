@@ -4,25 +4,32 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 
-const queryClient = new QueryClient();
+import Home from "@/pages/home";
+import Worlds from "@/pages/worlds";
+import WorldPolls from "@/pages/world-polls";
+import SubmitPoll from "@/pages/submit-poll";
+import AdminLogin from "@/pages/admin-login";
+import AdminDashboard from "@/pages/admin-dashboard";
+import { Footer } from "@/components/footer";
 
-function Home() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Replit Agent is building...</h1>
-        <p className="mt-2 text-sm text-gray-600">Your app will appear here once it's ready.</p>
-      </div>
-    </div>
-  );
-}
+const queryClient = new QueryClient();
 
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
+    <div className="flex flex-col min-h-[100dvh] w-full max-w-[480px] mx-auto bg-background relative shadow-2xl overflow-x-hidden">
+      <main className="flex-1 flex flex-col w-full relative z-10">
+        <Switch>
+          <Route path="/" component={Home} />
+          <Route path="/worlds" component={Worlds} />
+          <Route path="/worlds/:worldId" component={WorldPolls} />
+          <Route path="/worlds/:worldId/submit" component={SubmitPoll} />
+          <Route path="/admin" component={AdminLogin} />
+          <Route path="/admin/dashboard" component={AdminDashboard} />
+          <Route component={NotFound} />
+        </Switch>
+      </main>
+      <Footer />
+    </div>
   );
 }
 

@@ -1,22 +1,30 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: School Worlds API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: worlds
+    description: World management
+  - name: polls
+    description: Poll operations
+  - name: votes
+    description: Vote operations
+  - name: admin
+    description: Admin operations
+  - name: settings
+    description: App settings
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +32,292 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /worlds:
+    get:
+      operationId: listWorlds
+      tags: [worlds]
+      summary: List all worlds
+      responses:
+        "200":
+          description: List of worlds
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/World"
+
+  /worlds/{worldId}/polls:
+    get:
+      operationId: listPolls
+      tags: [polls]
+      summary: List approved polls for a world
+      parameters:
+        - name: worldId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of polls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Poll"
+
+  /worlds/{worldId}/polls/{pollId}:
+    get:
+      operationId: getPoll
+      tags: [polls]
+      summary: Get a single poll with vote counts
+      parameters:
+        - name: worldId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Poll with results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PollWithResults"
+        "404":
+          description: Not found
+
+  /worlds/{worldId}/polls/submit:
+    post:
+      operationId: submitPoll
+      tags: [polls]
+      summary: Submit a poll for moderation
+      parameters:
+        - name: worldId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PollInput"
+      responses:
+        "201":
+          description: Poll submitted for review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Poll"
+
+  /worlds/{worldId}/polls/{pollId}/vote:
+    post:
+      operationId: castVote
+      tags: [votes]
+      summary: Vote on a poll option
+      parameters:
+        - name: worldId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VoteInput"
+      responses:
+        "200":
+          description: Vote recorded, returns updated results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PollWithResults"
+
+  /worlds/{worldId}/stats:
+    get:
+      operationId: getWorldStats
+      tags: [worlds]
+      summary: Get stats for a world (total polls, votes, pending)
+      parameters:
+        - name: worldId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: World statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorldStats"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Invalid credentials
+
+  /admin/pending:
+    get:
+      operationId: listPendingPolls
+      tags: [admin]
+      summary: List all pending polls across all worlds
+      responses:
+        "200":
+          description: Pending polls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Poll"
+
+  /admin/polls/{pollId}/approve:
+    post:
+      operationId: approvePoll
+      tags: [admin]
+      summary: Approve a pending poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Poll approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Poll"
+
+  /admin/polls/{pollId}/reject:
+    post:
+      operationId: rejectPoll
+      tags: [admin]
+      summary: Reject/delete a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Poll rejected
+
+  /admin/polls/{pollId}/reset-votes:
+    post:
+      operationId: resetPollVotes
+      tags: [admin]
+      summary: Reset all votes on a poll
+      parameters:
+        - name: pollId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Votes reset
+
+  /admin/settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get app settings (copyright, etc.)
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update app settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppSettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppSettings"
+
+  /admin/ownership/transfer:
+    post:
+      operationId: transferOwnership
+      tags: [admin]
+      summary: Transfer ownership to a new admin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OwnershipTransferInput"
+      responses:
+        "200":
+          description: Ownership transferred
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OwnershipTransferLog"
+
+  /admin/ownership/logs:
+    get:
+      operationId: listOwnershipLogs
+      tags: [admin]
+      summary: List ownership transfer history
+      responses:
+        "200":
+          description: Transfer logs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OwnershipTransferLog"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +325,185 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    World:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        isLocked:
+          type: boolean
+        description:
+          type: string
+      required: [id, name, isLocked]
+
+    WorldStats:
+      type: object
+      properties:
+        worldId:
+          type: string
+        totalPolls:
+          type: integer
+        totalVotes:
+          type: integer
+        pendingPolls:
+          type: integer
+      required: [worldId, totalPolls, totalVotes, pendingPolls]
+
+    Poll:
+      type: object
+      properties:
+        id:
+          type: integer
+        worldId:
+          type: string
+        question:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        submittedBy:
+          type: string
+        createdAt:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/PollOption"
+      required: [id, worldId, question, status, options]
+
+    PollOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        voteCount:
+          type: integer
+      required: [id, text, voteCount]
+
+    PollWithResults:
+      type: object
+      properties:
+        id:
+          type: integer
+        worldId:
+          type: string
+        question:
+          type: string
+        status:
+          type: string
+        submittedBy:
+          type: string
+        createdAt:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/PollOptionWithPercent"
+        totalVotes:
+          type: integer
+      required: [id, worldId, question, status, options, totalVotes]
+
+    PollOptionWithPercent:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        voteCount:
+          type: integer
+        percent:
+          type: number
+      required: [id, text, voteCount, percent]
+
+    PollInput:
+      type: object
+      properties:
+        question:
+          type: string
+          minLength: 3
+        submittedBy:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+          minItems: 2
+      required: [question, options]
+
+    VoteInput:
+      type: object
+      properties:
+        optionId:
+          type: integer
+        voterName:
+          type: ["string", "null"]
+      required: [optionId]
+
+    AdminLoginInput:
+      type: object
+      properties:
+        password:
+          type: string
+      required: [password]
+
+    AdminSession:
+      type: object
+      properties:
+        token:
+          type: string
+        role:
+          type: string
+          enum: [owner, admin]
+        name:
+          type: string
+      required: [token, role, name]
+
+    AppSettings:
+      type: object
+      properties:
+        showCopyright:
+          type: boolean
+        ownerName:
+          type: string
+      required: [showCopyright, ownerName]
+
+    AppSettingsUpdate:
+      type: object
+      properties:
+        showCopyright:
+          type: boolean
+
+    OwnershipTransferInput:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newOwnerName:
+          type: string
+        newOwnerPassword:
+          type: string
+        signature:
+          type: string
+      required: [currentPassword, newOwnerName, newOwnerPassword, signature]
+
+    OwnershipTransferLog:
+      type: object
+      properties:
+        id:
+          type: integer
+        oldOwnerName:
+          type: string
+        newOwnerName:
+          type: string
+        transferredAt:
+          type: string
+        signature:
+          type: string
+      required: [id, oldOwnerName, newOwnerName, transferredAt, signature]
