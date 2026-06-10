@@ -107,6 +107,13 @@ export interface AppSettingsUpdate {
   showCopyright?: boolean;
 }
 
+export interface ChangePasswordInput {
+  currentPassword: string;
+  /** @minLength 8 */
+  newPassword: string;
+  confirmPassword: string;
+}
+
 export interface OwnershipTransferInput {
   currentPassword: string;
   newOwnerName: string;
@@ -121,4 +128,8 @@ export interface OwnershipTransferLog {
   transferredAt: string;
   signature: string;
 }
+
+export type ChangeAdminPassword200 = {
+  success: boolean;
+};
 

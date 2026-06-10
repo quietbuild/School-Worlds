@@ -13,6 +13,7 @@ import {
   AdminLoginBody,
   UpdateSettingsBody,
   TransferOwnershipBody,
+  ChangePasswordInputBody,
 } from "@workspace/api-zod";
 import crypto from "crypto";
 
@@ -162,6 +163,31 @@ router.post("/admin/ownership/transfer", async (req, res) => {
     ...log,
     transferredAt: log.transferredAt.toISOString(),
   });
+});
+
+// Change password
+router.post("/admin/change-password", async (req, res) => {
+  const parsed = ChangePasswordInputBody.safeParse(req.body);
+  if (!parsed.success) return void res.status(400).json({ error: "Invalid input" });
+
+  const { currentPassword, newPassword, confirmPassword } = parsed.data;
+
+  if (newPassword !== confirmPassword) {
+    return void res.status(400).json({ error: "Passwords do not match" });
+  }
+  if (newPassword.length < 8) {
+    return void res.status(400).json({ error: "New password must be at least 8 characters" });
+  }
+
+  const currentHash = hashPassword(currentPassword);
+  const [admin] = await db.select().from(adminsTable).where(eq(adminsTable.passwordHash, currentHash));
+
+  if (!admin) return void res.status(401).json({ error: "Current password is wrong" });
+
+  const newHash = hashPassword(newPassword);
+  await db.update(adminsTable).set({ passwordHash: newHash }).where(eq(adminsTable.id, admin.id));
+
+  res.json({ success: true });
 });
 
 // List ownership logs

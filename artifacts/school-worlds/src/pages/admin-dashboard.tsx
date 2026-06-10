@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import {
   useListPendingPolls, useApprovePoll, useRejectPoll, useResetPollVotes,
   useGetSettings, useUpdateSettings, useTransferOwnership, useListOwnershipLogs,
-  useGetWorldStats,
+  useGetWorldStats, useChangeAdminPassword,
   getListPendingPollsQueryKey, getGetSettingsQueryKey,
   getListOwnershipLogsQueryKey, getGetWorldStatsQueryKey,
 } from "@workspace/api-client-react";
@@ -25,6 +25,9 @@ export default function AdminDashboard() {
   const [transferData, setTransferData] = useState({ currentPassword: "", newOwnerName: "", newOwnerPassword: "", signature: "" });
   const [showTransferPw, setShowTransferPw] = useState(false);
   const [resetId, setResetId] = useState("");
+  const [showChangePw, setShowChangePw] = useState(false);
+  const [changePwData, setChangePwData] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
+  const [showChangePwVisible, setShowChangePwVisible] = useState(false);
 
   useEffect(() => {
     const raw = localStorage.getItem("adminSession");
@@ -40,6 +43,17 @@ export default function AdminDashboard() {
 
   const invalidatePending = () => queryClient.invalidateQueries({ queryKey: getListPendingPollsQueryKey() });
   const invalidateSettings = () => queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() });
+
+  const changePassword = useChangeAdminPassword({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Password changed!", description: "Use your new password next time you log in." });
+        setChangePwData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+        setShowChangePw(false);
+      },
+      onError: () => toast({ title: "Failed", description: "Current password is wrong.", variant: "destructive" }),
+    },
+  });
 
   const approvePoll = useApprovePoll({ mutation: { onSuccess: () => { invalidatePending(); toast({ title: "Approved!", description: "Poll is now live." }); } } });
   const rejectPoll = useRejectPoll({ mutation: { onSuccess: () => { invalidatePending(); toast({ title: "Rejected", description: "Poll removed." }); } } });
@@ -244,6 +258,59 @@ export default function AdminDashboard() {
                   </button>
                 </div>
                 <p className="text-white/20 text-xs mt-3">Currently: {settings?.showCopyright ? "Showing" : "Hidden"}</p>
+              </div>
+
+              {/* Change password */}
+              <div className="rounded-2xl glass overflow-hidden">
+                <button onClick={() => setShowChangePw(!showChangePw)} data-testid="toggle-change-password"
+                  className="w-full p-5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-fuchsia-400" />
+                    <span className="font-bold text-white">Change Password</span>
+                  </div>
+                  {showChangePw ? <ChevronUp className="w-4 h-4 text-white/30" /> : <ChevronDown className="w-4 h-4 text-white/30" />}
+                </button>
+                <AnimatePresence>
+                  {showChangePw && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                      <form
+                        onSubmit={e => { e.preventDefault(); changePassword.mutate({ data: changePwData }); }}
+                        className="px-5 pb-5 space-y-3"
+                      >
+                        {[
+                          { key: "currentPassword", label: "Current Password" },
+                          { key: "newPassword",     label: "New Password (min 8 chars)" },
+                          { key: "confirmPassword", label: "Confirm New Password" },
+                        ].map(({ key, label }) => (
+                          <div key={key}>
+                            <label className="block text-white/35 text-xs mb-1">{label}</label>
+                            <div className="relative">
+                              <input
+                                type={showChangePwVisible ? "text" : "password"}
+                                value={changePwData[key as keyof typeof changePwData]}
+                                onChange={e => setChangePwData({ ...changePwData, [key]: e.target.value })}
+                                data-testid={`changepw-${key}`}
+                                className="w-full h-12 rounded-xl glass-strong text-white text-sm font-semibold px-4 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/40"
+                                required
+                              />
+                              {key === "currentPassword" && (
+                                <button type="button" onClick={() => setShowChangePwVisible(!showChangePwVisible)}
+                                  className="absolute right-3 top-1/2 -translate-y-1/2 text-white/25">
+                                  {showChangePwVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                        <button type="submit" disabled={changePassword.isPending}
+                          data-testid="button-change-password"
+                          className="w-full h-12 rounded-xl bg-grad-primary text-white font-black text-sm glow-purple active:scale-95 disabled:opacity-40">
+                          {changePassword.isPending ? "Saving..." : "Save New Password"}
+                        </button>
+                      </form>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Current owner */}

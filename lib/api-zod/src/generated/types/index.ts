@@ -11,6 +11,8 @@ export * from './adminSession';
 export * from './adminSessionRole';
 export * from './appSettings';
 export * from './appSettingsUpdate';
+export * from './changeAdminPassword200';
+export * from './changePasswordInput';
 export * from './healthStatus';
 export * from './ownershipTransferInput';
 export * from './ownershipTransferLog';

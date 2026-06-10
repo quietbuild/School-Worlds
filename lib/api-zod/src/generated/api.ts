@@ -235,6 +235,24 @@ export const UpdateSettingsResponse = zod.object({
 
 
 /**
+ * @summary Change admin password
+ */
+export const changeAdminPasswordBodyNewPasswordMin = 8;
+
+
+
+export const ChangeAdminPasswordBody = zod.object({
+  "currentPassword": zod.string(),
+  "newPassword": zod.string().min(changeAdminPasswordBodyNewPasswordMin),
+  "confirmPassword": zod.string()
+})
+
+export const ChangeAdminPasswordResponse = zod.object({
+  "success": zod.boolean()
+})
+
+
+/**
  * @summary Transfer ownership to a new admin
  */
 export const TransferOwnershipBody = zod.object({
@@ -252,6 +270,15 @@ export const TransferOwnershipResponse = zod.object({
   "signature": zod.string()
 })
 
+
+/**
+ * @summary Change admin password
+ */
+export const ChangePasswordInputBody = zod.object({
+  "currentPassword": zod.string(),
+  "newPassword": zod.string().min(8),
+  "confirmPassword": zod.string()
+})
 
 /**
  * @summary List ownership transfer history

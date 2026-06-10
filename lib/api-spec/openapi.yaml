@@ -284,6 +284,31 @@ paths:
               schema:
                 $ref: "#/components/schemas/AppSettings"
 
+  /admin/change-password:
+    post:
+      operationId: changeAdminPassword
+      tags: [admin]
+      summary: Change admin password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordInput"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                required: [success]
+        "401":
+          description: Wrong current password
+
   /admin/ownership/transfer:
     post:
       operationId: transferOwnership
@@ -479,6 +504,18 @@ components:
       properties:
         showCopyright:
           type: boolean
+
+    ChangePasswordInput:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 8
+        confirmPassword:
+          type: string
+      required: [currentPassword, newPassword, confirmPassword]
 
     OwnershipTransferInput:
       type: object
