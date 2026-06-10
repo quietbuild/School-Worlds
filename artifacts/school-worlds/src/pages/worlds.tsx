@@ -16,17 +16,18 @@ export default function Worlds() {
   };
 
   const worldColors = [
-    { from: "#7c3aed", to: "#db2777", glow: "rgba(124,58,237,0.5)" },
-    { from: "#0891b2", to: "#7c3aed", glow: "rgba(8,145,178,0.5)" },
-    { from: "#d97706", to: "#dc2626", glow: "rgba(217,119,6,0.5)" },
+    { from: "#7c3aed", to: "#db2777", glow: "rgba(124,58,237,0.55)" },
+    { from: "#0891b2", to: "#7c3aed", glow: "rgba(8,145,178,0.45)" },
+    { from: "#d97706", to: "#dc2626", glow: "rgba(217,119,6,0.45)" },
   ];
 
   return (
     <div className="flex-1 flex flex-col relative overflow-hidden">
-      {/* Background */}
+      {/* Background blobs */}
       <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-purple-700/20 blur-3xl" />
-        <div className="absolute bottom-0 -left-20 w-72 h-72 rounded-full bg-pink-700/20 blur-3xl" />
+        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-purple-500/30 blur-3xl" />
+        <div className="absolute bottom-0 -left-20 w-72 h-72 rounded-full bg-pink-500/30 blur-3xl" />
+        <div className="absolute top-1/2 left-0 w-48 h-48 rounded-full bg-fuchsia-600/20 blur-2xl" />
       </div>
 
       <div className="relative z-10 p-6 space-y-6">
@@ -42,7 +43,7 @@ export default function Worlds() {
         <div className="space-y-4">
           {isLoading ? (
             Array.from({ length: 2 }).map((_, i) => (
-              <div key={i} className="h-36 rounded-3xl bg-white/5 animate-pulse" />
+              <div key={i} className="h-36 rounded-3xl bg-white/8 animate-pulse" />
             ))
           ) : (
             worlds?.map((world, index) => {
@@ -64,15 +65,16 @@ export default function Worlds() {
                     background: world.isLocked
                       ? "rgba(255,255,255,0.05)"
                       : `linear-gradient(135deg, ${colors.from}, ${colors.to})`,
-                    boxShadow: world.isLocked ? "none" : `0 8px 32px ${colors.glow}`,
+                    boxShadow: world.isLocked ? "none" : `0 8px 40px ${colors.glow}`,
                   }}
                 >
-                  {/* Pattern overlay */}
+                  {/* Dot pattern overlay */}
                   {!world.isLocked && (
-                    <div className="absolute inset-0 opacity-10"
+                    <div
+                      className="absolute inset-0 opacity-10"
                       style={{
                         backgroundImage: "radial-gradient(circle at 80% 20%, white 1px, transparent 1px)",
-                        backgroundSize: "24px 24px"
+                        backgroundSize: "22px 22px",
                       }}
                     />
                   )}
@@ -80,10 +82,10 @@ export default function Worlds() {
                   <div className="relative flex items-center justify-between">
                     <div className="flex items-center gap-4">
                       <div className={`w-14 h-14 rounded-2xl flex items-center justify-center ${
-                        world.isLocked ? "bg-white/10" : "bg-white/20 backdrop-blur-sm"
+                        world.isLocked ? "bg-white/10" : "bg-white/25 backdrop-blur-sm"
                       }`}>
                         {world.isLocked
-                          ? <Lock className="w-6 h-6 text-white/60" />
+                          ? <Lock className="w-6 h-6 text-white/50" />
                           : <Globe className="w-6 h-6 text-white" />
                         }
                       </div>
@@ -94,12 +96,10 @@ export default function Worlds() {
                         </p>
                       </div>
                     </div>
-                    {!world.isLocked && (
-                      <ChevronRight className="w-6 h-6 text-white/80 flex-shrink-0" />
-                    )}
+                    {!world.isLocked && <ChevronRight className="w-6 h-6 text-white/80 flex-shrink-0" />}
                     {world.isLocked && (
                       <div className="px-3 py-1 bg-white/10 rounded-full">
-                        <span className="text-xs text-white/60 font-bold uppercase tracking-wider">Locked</span>
+                        <span className="text-xs text-white/50 font-bold uppercase tracking-wider">Locked</span>
                       </div>
                     )}
                   </div>
@@ -108,16 +108,6 @@ export default function Worlds() {
             })
           )}
         </div>
-
-        {/* Instagram hint */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="mt-4 p-4 rounded-2xl bg-white/5 border border-white/10 text-center"
-        >
-          <p className="text-white/50 text-sm">Share the link from your Instagram bio</p>
-        </motion.div>
       </div>
     </div>
   );

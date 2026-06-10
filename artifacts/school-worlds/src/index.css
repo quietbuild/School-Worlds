@@ -47,16 +47,16 @@
 }
 
 :root {
-  --background: 260 30% 10%;
+  --background: 272 55% 12%;
   --foreground: 0 0% 98%;
 
-  --border: 260 20% 25%;
-  --input: 260 20% 20%;
-  --ring: 280 100% 70%;
+  --border: 272 30% 28%;
+  --input: 272 30% 22%;
+  --ring: 285 100% 72%;
 
-  --card: 260 25% 15%;
+  --card: 272 40% 18%;
   --card-foreground: 0 0% 98%;
-  --card-border: 260 20% 22%;
+  --card-border: 272 30% 25%;
 
   --popover: 260 30% 12%;
   --popover-foreground: 0 0% 98%;
